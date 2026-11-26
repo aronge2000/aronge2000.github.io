@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Chatchai Hojitsiriyanon</title>
+<meta name="description" content="Chatchai Hojitsiriyanon. Network-focused IT Support and NOC. B.Sc. Computer Networks, Mahidol University.">
+<script>
+  // Apply a saved theme before paint; no saved choice follows the system setting.
+  try { var t = localStorage.getItem("theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: a visible 2px grid. Every section is a ruled band with a narrow mono label
+   column on the left and content on the right. The hero pairs the headline with the
+   scanner's 14-port risk matrix.
+   Design system from ui-ux-pro-max: Brutalism (0px corners, visible borders, 700+ type,
+   instant state changes), monochrome + blue accent, JetBrains Mono + IBM Plex Sans. */
+:root {
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --ink: #09090B;
+  --muted: #475569;
+  --line: #D4D4D8;
+  --accent: #2563EB;
+  --on-accent: #FFFFFF;
+
+  /* Risk fills carry their own dark text, so they hold in both themes. */
+  --high: #FF5A4F;
+  --med: #FFC02E;
+  --low: #4CD97B;
+  --on-risk: #09090B;
+
+  --display: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rule: 2px solid var(--ink);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #09090B;
+    --surface: #18181B;
+    --ink: #FAFAFA;
+    --muted: #A1A1AA;
+    --line: #3F3F46;
+    --accent: #60A5FA;
+    --on-accent: #09090B;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090B;
+  --surface: #18181B;
+  --ink: #FAFAFA;
+  --muted: #A1A1AA;
+  --line: #3F3F46;
+  --accent: #60A5FA;
+  --on-accent: #09090B;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+p, dl, dd, figure { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+.wrap {
+  max-width: 1180px; margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.label {
+  font: 500 0.75rem/1.4 var(--display);
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+}
+.stack { display: grid; gap: 20px; }
+.meta { color: var(--muted); }
+
+/* Reading progress. Shown only where scroll-linked animation exists. */
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .progress {
+    display: block; position: fixed; inset: 0 0 auto; z-index: 10;
+    height: calc(4px + env(safe-area-inset-top, 0px));
+    background: var(--accent); transform-origin: 0 50%;
+    animation: grow linear both; animation-timeline: scroll(root);
+  }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* Top bar */
+.top { border-bottom: var(--rule); }
+.top .wrap {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0 24px; padding-block: 8px;
+}
+.brand { font: 800 1rem/1.2 var(--display); color: var(--ink); text-decoration: none; padding: 12px 0; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.top nav a {
+  font: 500 0.8rem/1.4 var(--display); text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink); text-decoration: none; padding: 12px 0;
+}
+.top nav a:hover, .brand:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.top nav { align-items: center; }
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+  background: var(--surface); color: var(--ink); border: var(--rule); cursor: pointer;
+  font: 700 0.75rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.theme-toggle:hover { background: var(--ink); color: var(--bg); }
+.theme-toggle svg { width: 16px; height: 16px; }
+.theme-toggle .moon, :root[data-dark] .theme-toggle .sun { display: none; }
+:root[data-dark] .theme-toggle .moon { display: block; }
+
+/* Hero */
+.hero { display: grid; gap: 44px; align-items: center; padding-block: 44px 72px; }
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 56px; padding-block: 64px 88px; }
+}
+.hero-copy { display: grid; gap: 24px; }
+.hello { font-size: 1.1rem; color: var(--muted); }
+.hello strong { color: var(--ink); font-weight: 600; }
+h1 { font-weight: 800; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -0.04em; }
+h1 em {
+  font-style: normal; background: var(--accent); color: var(--on-accent);
+  padding: 0 0.14em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.proofs { display: grid; gap: 8px; max-width: 34rem; }
+.proofs li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: baseline; }
+.proofs li::before { content: ""; width: 10px; height: 10px; background: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: 10px 20px; border: var(--rule);
+  font: 700 0.9rem/1.2 var(--display); text-decoration: none; color: var(--ink);
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Port matrix */
+.plate-block { display: grid; gap: 22px; }
+.plate { background: var(--surface); border: var(--rule); box-shadow: 8px 8px 0 var(--accent); }
+.plate-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px;
+  padding: 10px 14px; background: var(--ink); color: var(--bg);
+  font: 500 0.75rem/1.4 var(--display); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.plate-head b { font-weight: 700; text-transform: none; }
+.ports {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;
+  background: var(--ink); border-block: var(--rule);
+}
+.port {
+  --c: var(--low);
+  appearance: none; border: 0; border-radius: 0; margin: 0; padding: 0 0 12px;
+  display: grid; gap: 10px; align-content: start; min-height: 56px;
+  background: var(--surface); color: var(--ink);
+  font: 700 0.8rem/1 var(--display); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.port[data-level="High"] { --c: var(--high); }
+.port[data-level="Medium"] { --c: var(--med); }
+.port .lv { padding: 5px 0; font-size: 0.75rem; background: var(--c); color: var(--on-risk); }
+.port:hover { background: var(--line); }
+.port[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.port:focus-visible { outline-offset: -3px; }
+.readout { padding: 16px 14px; display: grid; gap: 10px; }
+.r-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.r-port { font: 800 1.6rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.r-svc { font-weight: 600; flex: 1 1 auto; }
+.pill {
+  font: 700 0.75rem/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 6px 9px; color: var(--on-risk); background: var(--low);
+}
+.pill[data-level="High"] { background: var(--high); }
+.pill[data-level="Medium"] { background: var(--med); }
+.r-risk { font-size: 0.97rem; line-height: 1.5; min-height: 4.5em; }
+.legend {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 10px 14px; border-top: 1px solid var(--line);
+  font: 500 0.75rem/1.4 var(--display); color: var(--muted);
+}
+.legend span::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; background: var(--c);
+  margin-right: 7px; vertical-align: -1px;
+}
+.plate-note { font-size: 0.9rem; color: var(--muted); max-width: 32rem; }
+
+/* Bands */
+.band { border-top: var(--rule); }
+.band > .wrap { display: grid; gap: 20px; padding-block: 56px; }
+.band-label { color: var(--ink); font-weight: 700; }
+@media (min-width: 960px) {
+  .band > .wrap { grid-template-columns: 170px minmax(0, 1fr); gap: 40px; padding-block: 72px; }
+  .band-label { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); align-self: start; padding-top: 0.6em; }
+}
+.band-body { display: grid; gap: 28px; min-width: 0; }
+h2 { font-weight: 800; font-size: clamp(1.5rem, 3.2vw, 2.1rem); line-height: 1.15; letter-spacing: -0.03em; max-width: 40rem; }
+h3 { font-weight: 700; font-size: 1.2rem; line-height: 1.3; letter-spacing: -0.02em; }
+
+.card {
+  background: var(--surface); border: var(--rule);
+  padding: clamp(20px, 3.4vw, 36px); display: grid; gap: 28px; min-width: 0;
+}
+.card-head { display: grid; gap: 10px; }
+.lede { max-width: 40rem; color: var(--muted); }
+
+/* Pipeline */
+.pipe-scroll { overflow-x: auto; }
+.pipe { display: flex; align-items: center; gap: 10px; width: max-content; font: 500 0.82rem/1.3 var(--display); padding: 2px; }
+.node { padding: 8px 12px; border: var(--rule); background: var(--bg); white-space: nowrap; }
+.node.data { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+.arrow { font-weight: 700; }
+.branch { display: grid; gap: 10px; padding-left: 12px; border-left: var(--rule); }
+.branch > div { display: flex; align-items: center; gap: 10px; }
+.for { color: var(--muted); font-family: var(--body); font-size: 0.88rem; white-space: nowrap; }
+@media (max-width: 700px) {
+  .pipe { flex-wrap: wrap; width: auto; }
+  .branch { flex-basis: 100%; margin-left: 6px; }
+  .branch > div { flex-wrap: wrap; }
+  .for { white-space: normal; }
+}
+
+/* Project chapters */
+.facts { border-top: 1px solid var(--line); }
+.facts > div { display: grid; gap: 4px 28px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 720px) { .facts > div { grid-template-columns: 170px minmax(0, 1fr); } }
+.facts dt { padding-top: 4px; }
+.facts dd { max-width: 42rem; }
+.tech { display: flex; flex-wrap: wrap; gap: 6px; }
+.tech li { font: 500 0.78rem/1 var(--display); padding: 7px 10px; border: 1px solid var(--ink); }
+
+.shots { display: grid; gap: 18px; align-items: start; }
+@media (min-width: 760px) { .shots { grid-template-columns: 1fr 1fr; } .shots .wide { grid-column: 1 / -1; } }
+.shots:not(:has(figure:not([hidden]))) { display: none; }
+figure { display: grid; gap: 8px; }
+figure img { border: var(--rule); width: 100%; }
+figcaption { font-size: 0.88rem; color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 12px; }
+code { font: 500 0.88em/1.4 var(--display); padding: 1px 5px; background: var(--bg); border: 1px solid var(--line); overflow-wrap: anywhere; }
+
+/* DNS timeline: every mark sits at calc(t / 10.5) of the track. */
+.tl-block { display: grid; gap: 12px; }
+.tl { display: grid; gap: 6px; }
+.tl-row { display: grid; gap: 4px 16px; align-items: center; }
+@media (min-width: 640px) { .tl-row { grid-template-columns: 210px minmax(0, 1fr); } }
+.tl-name { font: 700 0.8rem/1.3 var(--display); }
+/* Right margin leaves room for the end label past the 10.5 s edge. */
+.tl-track, .tl-axis { margin-right: 52px; }
+.tl-track { position: relative; height: 34px; border-left: var(--rule); border-bottom: 1px solid var(--line); }
+.tl-track > *, .tl-axis > * { position: absolute; left: calc(var(--t) * 100% / 10.5); }
+.tl-wait {
+  left: 0; top: 8px; bottom: 8px; width: calc(var(--t) * 100% / 10.5);
+  background: repeating-linear-gradient(135deg, var(--high) 0 6px, transparent 6px 10px);
+  border: 2px solid var(--ink);
+}
+.tl-wait.fast { background: var(--med); }
+.tl-q { top: 4px; bottom: 4px; width: 4px; margin-left: -2px; background: var(--ink); }
+.tl-end { top: 50%; transform: translateY(-50%); margin-left: 8px; font: 700 0.75rem/1 var(--display); white-space: nowrap; }
+.tl-axis { position: relative; height: 18px; font: 500 0.72rem/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-axis > * { transform: translateX(-50%); white-space: nowrap; }
+.tl-axis > :first-child { transform: none; }
+.tl-key { font-size: 0.85rem; color: var(--muted); }
+.tl-key span { display: inline-block; vertical-align: -2px; margin-right: 6px; border: 2px solid var(--ink); }
+.tl-key-q { width: 4px; height: 14px; background: var(--ink); border: 0 !important; }
+.tl-key-w { width: 22px; height: 12px; background: repeating-linear-gradient(135deg, var(--high) 0 6px, transparent 6px 10px); }
+
+/* Experience */
+.split { display: grid; gap: 28px; }
+@media (min-width: 860px) { .split { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
+.role-head { display: grid; gap: 4px; }
+.bullets { display: grid; gap: 12px; }
+.bullets li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; }
+.bullets li::before { content: ""; width: 8px; height: 8px; margin-top: 0.58em; background: var(--ink); }
+.steps { counter-reset: step; border: var(--rule); background: var(--surface); }
+.steps li {
+  counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: baseline;
+  padding: 12px 14px; font-size: 0.97rem;
+}
+.steps li + li { border-top: 1px solid var(--line); }
+.steps li::before { content: counter(step, decimal-leading-zero); font: 700 0.8rem/1 var(--display); color: var(--accent); }
+
+/* Skills: cells share borders so the grid itself is visible. */
+.skills { display: grid; border-top: var(--rule); border-left: var(--rule); }
+.skill { border-right: var(--rule); border-bottom: var(--rule); padding: 18px; display: grid; gap: 10px; align-content: start; background: var(--surface); }
+.skill h3 { font-size: 1rem; }
+.skill ul { display: grid; gap: 4px; color: var(--muted); font-size: 0.97rem; }
+@media (min-width: 560px) { .skills { grid-template-columns: 1fr 1fr; } .skill:last-child { grid-column: 1 / -1; } }
+@media (min-width: 1160px) { .skills { grid-template-columns: repeat(5, minmax(0, 1fr)); } .skill:last-child { grid-column: auto; } }
+
+/* Contact: the one full-colour band. */
+.band.contact { background: var(--accent); color: var(--on-accent); }
+.contact .label, .contact a { color: var(--on-accent); }
+.contact :focus-visible { outline-color: var(--on-accent); }
+.big { font: 800 clamp(1.6rem, 4vw, 2.6rem)/1.12 var(--display); letter-spacing: -0.03em; max-width: 34rem; text-wrap: balance; }
+.contact-links { border-top: 2px solid currentColor; }
+.contact-links li { display: grid; gap: 2px 20px; padding: 12px 0; border-bottom: 2px solid currentColor; }
+@media (min-width: 560px) { .contact-links li { grid-template-columns: 120px 1fr; align-items: baseline; } }
+.contact-links a, .contact-links li > span:last-child { font-family: var(--display); font-size: 0.95rem; overflow-wrap: anywhere; }
+
+/* Back to top: fixed bottom-right, clear of the phone's safe areas. */
+.to-top {
+  position: fixed; z-index: 20;
+  right: calc(max(16px, env(safe-area-inset-right, 0px)) + 4px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px;
+  background: var(--ink); color: var(--bg); border: 2px solid var(--bg);
+  box-shadow: 5px 5px 0 var(--accent);
+  font: 700 0.8rem/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+}
+.to-top:hover { background: var(--accent); color: var(--on-accent); box-shadow: 5px 5px 0 var(--ink); }
+.to-top svg { width: 16px; height: 16px; }
+
+footer { border-top: var(--rule); }
+footer .wrap {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px;
+  padding-block: 24px 40px; color: var(--muted); font-size: 0.88rem;
+}
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Chatchai Hojitsiriyanon</a>
+    <nav aria-label="Sections">
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">
+        <svg class="sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"/></svg>
+        <svg class="moon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5 6 6 0 1 0 13.5 10.2Z"/></svg>
+        <span>Dark mode</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <p class="hello">Hi, I'm <strong>Chatchai Hojitsiriyanon</strong>.</p>
+      <h1>Network-focused <em>IT Support &amp; NOC</em></h1>
+      <ul class="proofs">
+        <li>B.Sc. Computer Networks, Mahidol University</li>
+        <li>Keeping POS and WiFi/LAN running for a 9-person team</li>
+        <li>On the path to Cybersecurity</li>
+      </ul>
+      <div class="actions">
+        <a class="btn primary" href="img/Chatchai_Hojitsiriyanon_CV.pdf" target="_blank" rel="noopener">Download Resume</a>
+        <a class="btn" href="#projects">View Projects</a>
+      </div>
+    </div>
+
+    <div class="plate-block">
+      <div class="plate">
+        <div class="plate-head"><b>PortScanner.py</b><span>14 ports checked</span></div>
+        <div class="ports" id="ports" role="group" aria-label="Ports the scanner checks"></div>
+        <div class="readout" aria-live="polite">
+          <div class="r-head">
+            <span class="r-port" id="r-port">445</span>
+            <span class="r-svc" id="r-svc">Microsoft-DS / SMB</span>
+            <span class="pill" id="r-level" data-level="High">High</span>
+          </div>
+          <p class="r-risk" id="r-risk">Critical ransomware propagation and unauthorized lateral network movement.</p>
+        </div>
+        <div class="legend">
+          <span style="--c: var(--high)">H = High, 8</span>
+          <span style="--c: var(--med)">M = Medium, 5</span>
+          <span style="--c: var(--low)">L = Low, 1</span>
+        </div>
+      </div>
+      <p class="plate-note">The risk table from my scanner. Select a port to see why it is flagged.</p>
+    </div>
+  </section>
+
+  <section class="band" id="projects">
+    <div class="wrap">
+      <p class="label band-label">Projects</p>
+      <div class="band-body">
+        <h2>Things I built</h2>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Network Security Toolkit: scanner, dashboard and report</h3>
+            <p class="lede">One scan, two audiences. A port scanner built from scratch in Python, whose JSON result feeds a dashboard for admins and a PDF report for everyone else.</p>
+          </div>
+
+          <div class="pipe-scroll" role="img" aria-label="Pipeline: PortScanner.py writes scan_results.json, which feeds the Flutter dashboard and GenerateReport.py, which writes report.pdf">
+            <div class="pipe">
+              <span class="node">PortScanner.py</span>
+              <span class="arrow">&rarr;</span>
+              <span class="node data">scan_results.json</span>
+              <div class="branch">
+                <div><span class="arrow">&rarr;</span><span class="node">Flutter dashboard</span><span class="for">for admins</span></div>
+                <div><span class="arrow">&rarr;</span><span class="node">GenerateReport.py</span><span class="arrow">&rarr;</span><span class="node">report.pdf</span><span class="for">for non-technical readers</span></div>
+              </div>
+            </div>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt class="label">Problem</dt>
+              <dd>Admins often don't know which risky ports are left open on their network. Each one is an easy entry point for attackers.</dd>
+            </div>
+            <div>
+              <dt class="label">What I built</dt>
+              <dd>A multithreaded Python scanner that exports its results as JSON. That file feeds two outputs: a Flutter dashboard that shows port status at a glance, and a color-coded PDF report.</dd>
+            </div>
+            <div>
+              <dt class="label">How it judges risk</dt>
+              <dd>It maps 14 commonly attacked ports, including FTP, Telnet, SMB, RDP and MySQL, to a High, Medium or Low level. Each one comes with a plain-English explanation of the threat.</dd>
+            </div>
+            <div>
+              <dt class="label">Result</dt>
+              <dd>Scanning my own Windows machine flagged SMB (445) and RPC (135) as High risk. The fix: restrict both to the internal network with Windows Firewall, and keep Windows patched.</dd>
+            </div>
+            <div>
+              <dt class="label">Limitations</dt>
+              <dd>It checks 14 well-known ports only, and it reads risk from the port number, so it can't see configuration such as SSH with key-only login. The next step is service and version detection.</dd>
+            </div>
+            <div>
+              <dt class="label">Tech</dt>
+              <dd>
+                <ul class="tech">
+                  <li>Python</li><li>ThreadPoolExecutor</li><li>Flutter / Dart</li><li>JSON</li><li>fpdf2</li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
+
+          <!-- Screenshots load from an img/ folder next to this file; a missing one hides its figure. -->
+          <div class="shots">
+            <figure>
+              <img src="img/dashboard_testcase3.jpg" width="1263" height="682" loading="lazy" onerror="this.parentNode.hidden=true" alt="Flutter dashboard showing the last scan of youtube.com with three open ports: 25 SMTP and 80 HTTP marked Medium, 443 HTTPS marked Low">
+              <figcaption>The dashboard: three open ports, each with its risk level and the reason.</figcaption>
+            </figure>
+            <figure>
+              <img src="img/report_result.jpg" width="1135" height="806" loading="lazy" onerror="this.parentNode.hidden=true" alt="PDF titled Network Vulnerability Report with a scan summary and a table listing port 25 SMTP and port 80 HTTP as Medium risk and port 443 HTTPS as Low">
+              <figcaption>The same scan as a PDF report, ready to send to someone non-technical.</figcaption>
+            </figure>
+          </div>
+
+          <div class="links">
+            <a class="btn" href="https://github.com/aronge2000/network-vulnerability-scanner" target="_blank" rel="noopener">GitHub: Scanner</a>
+            <a class="btn" href="https://github.com/aronge2000/scanner-dashboard" target="_blank" rel="noopener">GitHub: Dashboard</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Wireshark Network Troubleshooting Case Studies</h3>
+            <p class="lede">A hands-on lab. Each case reproduces a problem that IT Support and NOC teams handle, captures it in Wireshark, and writes it up as an incident report: symptom, capture, analysis, root cause, fix.</p>
+          </div>
+
+          <div class="tl-block">
+            <p class="label">Two DNS failures, as the user feels them</p>
+            <!-- Marks are placed on one 0 to 10.5 s scale: left = t / 10.5. -->
+            <div class="tl" role="img" aria-label="Timeline. Case 1A: five DNS queries sent at 0, 2, 4, 6 and 8 seconds with no response, error after about 10 seconds. Case 1B: query answered with NXDOMAIN, error after 0.57 seconds.">
+              <div class="tl-row">
+                <span class="tl-name">1A &middot; server not responding</span>
+                <div class="tl-track">
+                  <span class="tl-wait" style="--t: 10"></span>
+                  <span class="tl-q" style="--t: 0"></span>
+                  <span class="tl-q" style="--t: 2.01"></span>
+                  <span class="tl-q" style="--t: 4.03"></span>
+                  <span class="tl-q" style="--t: 6.03"></span>
+                  <span class="tl-q" style="--t: 8.04"></span>
+                  <span class="tl-end" style="--t: 10">~10 s</span>
+                </div>
+              </div>
+              <div class="tl-row">
+                <span class="tl-name">1B &middot; NXDOMAIN</span>
+                <div class="tl-track">
+                  <span class="tl-wait fast" style="--t: 0.57"></span>
+                  <span class="tl-q" style="--t: 0"></span>
+                  <span class="tl-end" style="--t: 0.57">0.57 s</span>
+                </div>
+              </div>
+              <div class="tl-row">
+                <span class="tl-name" aria-hidden="true"></span>
+                <div class="tl-axis" aria-hidden="true">
+                  <span style="--t: 0">0</span><span style="--t: 2">2</span><span style="--t: 4">4</span><span style="--t: 6">6</span><span style="--t: 8">8</span><span style="--t: 10">10 s</span>
+                </div>
+              </div>
+            </div>
+            <p class="tl-key"><span class="tl-key-q"></span>DNS query sent &nbsp; <span class="tl-key-w"></span>User waiting for an error</p>
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt class="label">Case 1A</dt>
+              <dd>Every website hangs for about 10 s, then fails. Wireshark shows 5 queries exactly 2 s apart and 0 responses. The same query to 1.1.1.1 was answered in about 8 ms, so the link is fine and the DNS server is the fault. Fix: set a working DNS server in the router's DHCP options, then run <code>ipconfig /renew</code>.</dd>
+            </div>
+            <div>
+              <dt class="label">Case 1B</dt>
+              <dd>One site fails in 0.57 s while others work. The reply carries flags <code>0x8183</code>, reply code 3: No such name. 1.1.1.1 returned the same answer. DNS is working and the domain does not exist. If the link came from an unexpected email, treat it as possible phishing.</dd>
+            </div>
+            <div>
+              <dt class="label">Method</dt>
+              <dd>Capture a baseline first (google.com via 8.8.8.8 in 40 ms, flags <code>0x8180</code>), reproduce the fault, isolate it with a display filter such as <code>dns.flags.rcode == 3</code>, then verify against an independent resolver.</dd>
+            </div>
+            <div>
+              <dt class="label">Privacy</dt>
+              <dd>Only filtered captures are published. Full captures stay on my machine and are excluded by <code>.gitignore</code>.</dd>
+            </div>
+            <div>
+              <dt class="label">Next cases</dt>
+              <dd>Connection refused (TCP RST), DHCP failure (169.254.x.x address), slow network.</dd>
+            </div>
+            <div>
+              <dt class="label">Tech</dt>
+              <dd>
+                <ul class="tech">
+                  <li>Wireshark 4.6</li><li>Npcap</li><li>nslookup</li><li>ipconfig</li><li>DNS</li><li>DHCP</li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="shots">
+            <figure>
+              <img src="img/case1a-unanswered-queries.png" width="1920" height="1039" loading="lazy" onerror="this.parentNode.hidden=true" alt="Wireshark filtered to unanswered DNS queries, listing five queries to 192.0.2.1 two seconds apart with no responses">
+              <figcaption>Case 1A: five queries to 192.0.2.1, none answered.</figcaption>
+            </figure>
+            <figure>
+              <img src="img/case1b-nxdomain-flags.png" width="1004" height="1039" loading="lazy" onerror="this.parentNode.hidden=true" alt="Wireshark packet details for a DNS response with flags 0x8183 and reply code 3, No such name">
+              <figcaption>Case 1B: flags 0x8183, reply code 3 (NXDOMAIN).</figcaption>
+            </figure>
+          </div>
+
+          <div class="links">
+            <a class="btn" href="https://github.com/aronge2000/wireshark-network-troubleshooting" target="_blank" rel="noopener">GitHub: Case studies</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>Travel Planner App</h3>
+            <p class="meta">Senior project at Mahidol University</p>
+          </div>
+          <p style="max-width: 42rem;">A full-stack travel planning app with a Firebase real-time database and user authentication. I designed the interface and the way itinerary data is stored and retrieved.</p>
+          <ul class="tech"><li>Flutter</li><li>Firebase</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="experience">
+    <div class="wrap">
+      <p class="label band-label">Experience</p>
+      <div class="band-body">
+        <h2>IT support where a dead network stops the sales</h2>
+
+        <div class="split">
+          <article class="card">
+            <div class="role-head">
+              <h3>Store Manager, including IT and POS support</h3>
+              <p class="meta">Ban Hao Esan House &middot; 2025 to present</p>
+            </div>
+            <ul class="bullets">
+              <li>Isolated a POS outage to a vendor-side server issue by ruling out local network faults. Kept orders flowing during the 10-minute outage while escalating to Wongnai support.</li>
+              <li>Troubleshoot WiFi/LAN outages with a structured approach, from the router down to the POS devices.</li>
+              <li>Operate and maintain the Wongnai POS system as the primary point of contact for POS issues.</li>
+              <li>Lead a team of 9 in daily operations, train staff on the POS and handle first-line technical issues.</li>
+            </ul>
+          </article>
+
+          <div class="stack">
+            <div class="stack" style="gap: 10px;">
+              <p class="label">How I work an outage</p>
+              <ol class="steps">
+                <li>Check the router's status lights</li>
+                <li>Power-cycle the network equipment</li>
+                <li>Reconnect and check the POS devices</li>
+                <li>Escalate to the ISP or vendor if it still fails</li>
+              </ol>
+            </div>
+            <div class="stack" style="gap: 6px;">
+              <p class="label">Education</p>
+              <p><strong>B.Sc. in Information and Communication Technology, Computer Networks major</strong><br><span class="meta">Mahidol University &middot; 2019 to 2023</span></p>
+            </div>
+            <div class="stack" style="gap: 6px;">
+              <p class="label">Training</p>
+              <p><strong>FutureSkill Cybersecurity Course Series</strong><br><span class="meta">May 2026 &middot; Ethical Hacking and Penetration Testing, Cybersecurity Essentials for Systems and Data, Cryptography and Basic Cybersecurity Measures, Cybersecurity for Applications and Cloud</span></p>
+              <p><strong>Anthropic Academy: Claude 101</strong><br><span class="meta">May 2026</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="skills">
+    <div class="wrap">
+      <p class="label band-label">Skills</p>
+      <div class="band-body">
+        <h2>What I work with</h2>
+        <div class="skills">
+          <div class="skill">
+            <h3>Networking</h3>
+            <ul><li>TCP/IP, OSI model</li><li>LAN / WiFi troubleshooting</li><li>Packet analysis (Wireshark)</li><li>DNS / DHCP</li><li>Router configuration</li><li>Port scanning</li></ul>
+          </div>
+          <div class="skill">
+            <h3>IT Support</h3>
+            <ul><li>POS systems (Wongnai)</li><li>End-user support and training</li><li>Incident triage</li><li>Vendor escalation</li></ul>
+          </div>
+          <div class="skill">
+            <h3>Security</h3>
+            <ul><li>Vulnerability scanning</li><li>Penetration testing fundamentals</li><li>Cryptography basics</li><li>hashcat, NIST CSF</li></ul>
+          </div>
+          <div class="skill">
+            <h3>Programming</h3>
+            <ul><li>Python</li><li>Dart / Flutter</li><li>SQL, Java, C</li></ul>
+          </div>
+          <div class="skill">
+            <h3>Tools &amp; Cloud</h3>
+            <ul><li>Git / GitHub</li><li>Firebase / Google Cloud</li><li>Figma</li><li>n8n, Make.com</li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band contact" id="contact">
+    <div class="wrap">
+      <p class="label band-label">Contact</p>
+      <div class="band-body">
+        <p class="big">Open to IT Support and NOC roles.</p>
+        <ul class="contact-links">
+          <li><span class="label">Email</span><a href="mailto:chatchai.hoj@hotmail.com">chatchai.hoj@hotmail.com</a></li>
+          <li><span class="label">LinkedIn</span><a href="https://www.linkedin.com/in/chatchai-hoj" target="_blank" rel="noopener">linkedin.com/in/chatchai-hoj</a></li>
+          <li><span class="label">GitHub</span><a href="https://github.com/aronge2000" target="_blank" rel="noopener">github.com/aronge2000</a></li>
+          <li><span class="label">Location</span><span>Bangkok, Thailand</span></li>
+          <li><span class="label">Resume</span><a href="img/Chatchai_Hojitsiriyanon_CV.pdf" target="_blank" rel="noopener">Chatchai_Hojitsiriyanon_CV.pdf</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Chatchai Hojitsiriyanon &middot; 2026</span>
+    <span>Also available for freelance Flutter and automation work.</span>
+  </div>
+</footer>
+
+<button type="button" class="to-top" id="to-top" hidden>
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 14V2M2 8l6-6 6 6"/></svg>
+  Back to top
+</button>
+
+<script>
+(function () {
+  // Theme toggle: the pressed state shows whether dark mode is on, saved or from the system.
+  var root = document.documentElement;
+  var btn = document.getElementById("theme-toggle");
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : mq.matches;
+  }
+  function sync() {
+    var d = isDark();
+    btn.setAttribute("aria-pressed", d ? "true" : "false");
+    if (d) root.setAttribute("data-dark", ""); else root.removeAttribute("data-dark");
+  }
+  btn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    sync();
+  });
+  if (mq.addEventListener) mq.addEventListener("change", sync);
+  // The viewer may stamp data-theme itself; keep the button in step with it.
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  sync();
+})();
+
+(function () {
+  // Shown after the first screen; scrollTo follows the CSS scroll-behavior, so reduced motion jumps.
+  var top = document.getElementById("to-top");
+  function toggle() { top.hidden = window.scrollY < 600; }
+  window.addEventListener("scroll", toggle, { passive: true });
+  toggle();
+  top.addEventListener("click", function () {
+    window.scrollTo(0, 0);
+    document.querySelector(".brand").focus({ preventScroll: true });
+  });
+})();
+
+(function () {
+  var PORTS = [
+    [20, "FTP Data Transfer", "High", "Cleartext eavesdropping exposes transferred files to packet sniffing."],
+    [21, "FTP Control", "High", "Credential theft because usernames and passwords travel unencrypted."],
+    [22, "SSH", "Medium", "Brute-force attacks if password login is enabled. Verify key-only auth or 2FA."],
+    [23, "Telnet", "High", "Session hijacking since all terminal traffic is completely unencrypted."],
+    [25, "SMTP", "Medium", "Spam relaying and email phishing if improperly configured."],
+    [53, "DNS", "High", "Amplification DDoS if it's an open resolver that answers queries from anyone."],
+    [80, "HTTP", "Medium", "Man-in-the-middle (MITM) attacks because data is not encrypted."],
+    [110, "POP3", "Medium", "Password sniffing during email retrieval due to plaintext transmission."],
+    [135, "RPC Endpoint Mapper", "High", "Remote code execution exploits and unauthorized enumeration of system services."],
+    [143, "IMAP", "Medium", "Email content theft when reading messages without encryption."],
+    [443, "HTTPS", "Low", "Web application vulnerabilities like SQL injection or cross-site scripting."],
+    [445, "Microsoft-DS / SMB", "High", "Critical ransomware propagation and unauthorized lateral network movement."],
+    [3306, "MySQL", "High", "Database ransomware and data exfiltration if exposed to the internet."],
+    [3389, "RDP", "High", "Remote takeover via critical exploits or unauthorized desktop access."]
+  ];
+  var grid = document.getElementById("ports");
+  var out = {
+    port: document.getElementById("r-port"),
+    svc: document.getElementById("r-svc"),
+    level: document.getElementById("r-level"),
+    risk: document.getElementById("r-risk")
+  };
+  var buttons = [];
+
+  function select(i) {
+    var p = PORTS[i];
+    out.port.textContent = p[0];
+    out.svc.textContent = p[1];
+    out.level.textContent = p[2];
+    out.level.setAttribute("data-level", p[2]);
+    out.risk.textContent = p[3];
+    buttons.forEach(function (b, n) { b.setAttribute("aria-pressed", n === i ? "true" : "false"); });
+  }
+
+  PORTS.forEach(function (p, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "port";
+    b.id = "port-" + p[0];
+    b.setAttribute("data-level", p[2]);
+    b.setAttribute("aria-label", "Port " + p[0] + ", " + p[1] + ", " + p[2] + " risk");
+    // The letter repeats the colour so risk never depends on colour alone.
+    b.innerHTML = '<span class="lv">' + p[2].charAt(0) + "</span><span>" + p[0] + "</span>";
+    b.addEventListener("click", function () { select(i); });
+    grid.appendChild(b);
+    buttons.push(b);
+  });
+  select(11);
+})();
+</script>
+</body>
+</html>
